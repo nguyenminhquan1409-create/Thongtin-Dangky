@@ -513,10 +513,9 @@
         </div>
       </div>
 
-      <!-- BÊN PHẢI: LINK SCHEMA (CHỈ HIỆN KHI BTC ĐÃ KHÓA ĐK) + VAI TRÒ + ĐĂNG NHẬP / ĐĂNG XUẤT -->
+      <!-- BÊN PHẢI: LINK SCHEMA (CHỈ HIỆN KHI ĐÃ ĐĂNG NHẬP HLV/BTC; TRANG CHỦ KHÁCH KHÔNG HIỆN) + VAI TRÒ + ĐĂNG NHẬP / ĐĂNG XUẤT -->
       <div id="headerActionsGroup" class="w-full sm:w-auto flex items-center justify-end gap-2 flex-wrap shrink-0">
         <a id="topSchemaLinkBtn"
-           href="schema-v7.html"
            target="_blank"
            rel="noopener noreferrer"
            aria-disabled="true"
@@ -1492,6 +1491,48 @@
             <textarea id="cfgRegulations" rows="6" placeholder="Nhập tóm tắt điều lệ, quy định lứa tuổi, trang phục, lệ phí, lịch họp chuyên môn..."
               class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-black"></textarea>
           </div>
+
+          <!-- SAO LƯU & KHÔI PHỤC DỮ LIỆU (GOOGLE SHEET / FILE EXCEL / JSON) -->
+          <div class="md:col-span-2 rounded-2xl border-2 border-emerald-300 bg-emerald-50/70 p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="text-sm font-black uppercase text-emerald-900">☁️ Sao Lưu &amp; Khôi Phục Dữ Liệu (Google Sheet / Excel / JSON)</div>
+              <span id="cfgSheetSyncStatus" class="text-xs font-bold text-emerald-800">Chưa gắn link Google Sheet</span>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input id="cfgGoogleSheetUrl" type="url" placeholder="Dán link Web App Google Apps Script (https://script.google.com/macros/s/.../exec)"
+                class="flex-1 bg-white border border-emerald-300 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-semibold text-black focus:outline-none focus:border-emerald-600" />
+              <button type="button" onclick="syncAllUnitsToGoogleSheet()"
+                class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs uppercase shadow cursor-pointer shrink-0">
+                ☁️ Đẩy Lên Sheet
+              </button>
+              <button type="button" onclick="copyGoogleAppsScriptCode()"
+                class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 font-black text-xs uppercase shadow cursor-pointer shrink-0">
+                📋 Copy Mã Script
+              </button>
+            </div>
+
+            <!-- Hàng nút Khôi phục & Tải Backup đầy đủ -->
+            <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-emerald-200/80">
+              <button type="button" onclick="restoreFromGoogleSheetLive()"
+                class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-black text-xs uppercase shadow cursor-pointer">
+                ⬇️ Khôi Phục Trực Tiếp Từ Google Sheet
+              </button>
+              <button type="button" onclick="document.getElementById('btcRestoreFileInput').click()"
+                class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-black text-xs uppercase shadow cursor-pointer">
+                📂 Khôi Phục Từ File Excel (.xlsx) / .JSON
+              </button>
+              <input type="file" id="btcRestoreFileInput" accept=".xlsx,.xls,.json" class="hidden" onchange="handleBtcBackupRestoreFile(event)" />
+              <button type="button" onclick="downloadFullTournamentJsonBackup()"
+                class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-black font-black text-xs uppercase shadow cursor-pointer">
+                💾 Tải File Sao Lưu Đầy Đủ (.JSON)
+              </button>
+            </div>
+
+            <div class="text-xs font-semibold text-black space-y-0.5">
+              <div>• <b>Tự động đồng bộ:</b> Mọi thao tác tạo tài khoản, sửa HLV, thêm/sửa/xóa VĐV hoặc nhập Excel đều tự cập nhật vào 3 tab Google Sheet (<b>DonVi_TaiKhoan</b>, <b>NoiDung_VDV</b>, <b>CanBo_HLV_SSV</b>).</div>
+              <div>• <b>Khi cần khôi phục:</b> Bấm <b>"Khôi Phục Trực Tiếp Từ Google Sheet"</b> hoặc tải Google Sheet về dạng <b>.xlsx</b> rồi nạp lại bằng nút <b>"Khôi Phục Từ File Excel / .JSON"</b> (file <b>.JSON</b> lưu thêm cả ảnh thẻ VĐV, Logo &amp; Mẫu thẻ).</div>
+            </div>
+          </div>
         </div>
 
         <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200">
@@ -1508,6 +1549,20 @@
           <button type="button" onclick="saveBtcTournamentConfig()"
             class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-black text-xs sm:text-sm uppercase shadow-lg cursor-pointer">
             💾 Lưu Thông Tin Giải Đấu
+          </button>
+        </div>
+
+        <!-- KHU VỰC TẠO GIẢI MỚI / XÓA SẠCH DỮ LIỆU GIẢI CŨ -->
+        <div class="rounded-2xl border-2 border-red-300 bg-red-50/70 p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
+          <div class="space-y-1">
+            <div class="text-sm sm:text-base font-black uppercase text-red-700">🧹 Kết Thúc Giải Cũ — Xóa Dữ Liệu Để Làm Giải Mới</div>
+            <div class="text-xs font-semibold text-black">
+              Dọn sạch danh sách Đơn vị, tài khoản HLV, VĐV, Cán bộ/SSV, ảnh thẻ và số liệu cân ký của giải trước. Hệ thống tự động tải 1 bản sao lưu <b>.JSON</b> về máy trước khi xóa và cho phép chọn giữ lại Danh mục nội dung, Logo &amp; Mẫu thiết kế thẻ.
+            </div>
+          </div>
+          <button type="button" onclick="openResetTournamentModal()"
+            class="px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-black text-xs sm:text-sm uppercase shadow-lg cursor-pointer shrink-0">
+            🗑️ Xóa Giải Cũ &amp; Tạo Giải Mới
           </button>
         </div>
       </div>
@@ -2064,6 +2119,65 @@
   </div>
 
 
+  <!-- ================= MODAL BTC: XÓA DỮ LIỆU GIẢI CŨ ĐỂ TẠO GIẢI MỚI ================= -->
+  <div id="resetTournamentModal" onclick="if(event.target===this) closeResetTournamentModal()" class="hidden fixed inset-0 z-[125] bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white border-2 border-red-400 rounded-2xl max-w-xl w-full p-5 sm:p-6 shadow-2xl space-y-4 my-auto">
+      <div class="flex items-center justify-between pb-3 border-b border-red-200">
+        <div>
+          <h3 class="text-[1.125rem] font-black uppercase text-red-700">🧹 Xóa Dữ Liệu Giải Cũ &amp; Tạo Giải Mới</h3>
+          <p id="resetCurrentSummary" class="text-xs font-bold text-black mt-0.5"></p>
+        </div>
+        <button type="button" onclick="closeResetTournamentModal()" class="text-black font-black text-lg px-2 cursor-pointer">✕</button>
+      </div>
+
+      <div class="space-y-2.5 text-xs">
+        <div class="p-3 rounded-xl bg-red-50 border border-red-200 font-bold text-red-900">
+          ⚠️ <b>Luôn xóa sạch:</b> Toàn bộ tài khoản Đơn vị, danh sách VĐV, Cán bộ/HLV/SSV, ảnh thẻ chân dung, kết quả cân ký; đồng thời mở lại cổng đăng ký và xóa hạn chót đăng ký cũ.
+        </div>
+
+        <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-emerald-50 border border-emerald-300 font-bold text-emerald-900 cursor-pointer">
+          <input id="resetAutoBackupChk" type="checkbox" checked class="mt-0.5 w-4 h-4 accent-emerald-600" />
+          <span>💾 Tự động tải 1 file sao lưu toàn bộ giải cũ (<b>.JSON</b>) về máy trước khi xóa (khuyên bật).</span>
+        </label>
+
+        <div class="space-y-1.5 pt-1">
+          <div class="text-xs font-black uppercase text-black">Tùy chọn nâng cao (bỏ tích để giữ lại dùng tiếp cho giải mới):</div>
+          <label class="flex items-start gap-2.5 p-2 rounded-xl bg-slate-50 border border-slate-200 font-semibold text-black cursor-pointer">
+            <input id="resetClearInfoChk" type="checkbox" class="mt-0.5 w-4 h-4 accent-red-600" />
+            <span>Xóa luôn thông tin giải cũ (Tên giải, Thời gian, Địa điểm, Điều lệ, Link Google Sheet) về trống/mặc định</span>
+          </label>
+          <label class="flex items-start gap-2.5 p-2 rounded-xl bg-slate-50 border border-slate-200 font-semibold text-black cursor-pointer">
+            <input id="resetEventsDefaultChk" type="checkbox" class="mt-0.5 w-4 h-4 accent-red-600" />
+            <span>Đưa Danh mục nội dung &amp; Lứa tuổi về bộ mẫu chuẩn 98 nội dung (bỏ tích = giữ nguyên danh mục hiện tại)</span>
+          </label>
+          <label class="flex items-start gap-2.5 p-2 rounded-xl bg-slate-50 border border-slate-200 font-semibold text-black cursor-pointer">
+            <input id="resetDesignAssetsChk" type="checkbox" class="mt-0.5 w-4 h-4 accent-red-600" />
+            <span>Xóa luôn Logo BTC &amp; Mẫu thiết kế thẻ giải (bỏ tích = giữ nguyên logo &amp; khung thẻ đã căn sẵn)</span>
+          </label>
+          <label class="flex items-start gap-2.5 p-2 rounded-xl bg-amber-50 border border-amber-200 font-semibold text-amber-900 cursor-pointer">
+            <input id="resetClearGoogleSheetChk" type="checkbox" class="mt-0.5 w-4 h-4 accent-amber-600" />
+            <span>Dọn trắng luôn dữ liệu trên Google Sheet đang liên kết (khuyên <b>bỏ tích</b> và tạo Sheet mới cho giải mới để giữ nguyên lịch sử giải cũ)</span>
+          </label>
+        </div>
+
+        <div class="pt-2 border-t border-slate-200 space-y-1.5">
+          <label for="resetConfirmPinInput" class="block text-xs font-black uppercase text-red-700">🔐 Nhập Mật khẩu Ban Tổ Chức để xác nhận xóa:</label>
+          <input id="resetConfirmPinInput" type="password" autocomplete="off" placeholder="Nhập mật khẩu BTC hiện tại..."
+            onkeydown="if(event.key==='Enter') executeResetTournament()"
+            class="w-full bg-white border-2 border-red-300 rounded-xl px-3.5 py-2.5 text-sm font-black text-black focus:outline-none focus:border-red-600" />
+        </div>
+      </div>
+
+      <div class="pt-2 border-t border-slate-200 flex justify-end gap-2">
+        <button type="button" onclick="closeResetTournamentModal()" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-black font-bold text-xs uppercase cursor-pointer">Hủy</button>
+        <button id="resetConfirmBtn" type="button" onclick="executeResetTournament()"
+          class="px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-black text-xs sm:text-sm uppercase shadow-lg cursor-pointer">
+          🗑️ Xác Nhận Xóa &amp; Tạo Giải Mới
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- ================= MODAL XEM TRƯỚC TRANG A4 IN THẺ ĐỒNG LOẠT ================= -->
   <div id="cardPrintPreviewModal" onclick="if(event.target===this) closeCardPrintPreviewModal()" class="hidden fixed inset-0 z-[130] bg-slate-950/85 backdrop-blur-sm flex flex-col items-center p-3 sm:p-5 overflow-y-auto custom-scrollbar">
     <div class="w-full max-w-5xl bg-slate-900 border-2 border-indigo-400/80 rounded-xl px-4 py-3 mb-4 flex flex-wrap items-center justify-between gap-2 shadow-2xl sticky top-0 z-20">
@@ -2306,6 +2420,7 @@
       regulations: '1. Đối tượng tham dự: Các VĐV thuộc các CLB/Đơn vị được mời.\n2. Nội dung thi đấu: Đối kháng (Kyorugi) và Quyền Tiêu chuẩn (Cá nhân, Đôi, Đồng đội).\n3. Quy định đăng ký: HLV đăng nhập theo tài khoản Đơn vị để kê khai đầy đủ thông tin VĐV, ảnh chân dung và nội dung thi đấu trước hạn chót.\n4. Sau khi BTC khóa đăng ký, link Sơ đồ thi đấu (Schema) sẽ tự động mở ở thanh trên cùng.',
       regulationsUrl: '',
       schemaUrl: 'schema-v7.html',
+      googleSheetUrl: '',
       isLocked: false,
       lockedAt: 0,
       btcPin: '9999',
@@ -3020,6 +3135,743 @@
       renderBtcAthletesTable();
     }
 
+    /* ================= SAO LƯU & ĐỒNG BỘ TỰ ĐỘNG SANG GOOGLE SHEET ================= */
+    const gsheetSyncTimers = {};
+
+    function getGoogleSheetWebhookUrl() {
+      const url = String(regConfig.googleSheetUrl || '').trim();
+      return /^https:\/\/script\.google\.com\/macros\/s\/.+/.test(url) ? url : '';
+    }
+
+    function formatUnitAllEventsSummary(aths) {
+      if (!aths || !aths.length) return '';
+      return aths.map((a, idx) => {
+        const evs = [
+          a.dkCategory, a.dkTeamCategory, a.dkMixCategory,
+          a.pmSingleCategory, a.pmPairCategory, a.pmTeamCategory
+        ].map(toUpperVi).filter(Boolean);
+        return `${idx + 1}. ${toUpperVi(a.name)} (${normalizeGenderUpper(a.gender)}, ${toUpperVi(a.dob || '')}): ${evs.join(' | ')}`;
+      }).join('\n');
+    }
+
+    function buildGoogleSheetUnitPayload(uKey) {
+      const u = unitsMap[uKey];
+      if (!u) return null;
+      const aths = getUnitAthletes(uKey);
+      const stfs = getUnitStaff(uKey);
+      return {
+        unitKey: uKey,
+        loginName: toUpperVi(u.unitName || uKey),
+        password: String(u.password || ''),
+        unitName: toUpperVi(u.unitName || ''),
+        coachName: String(u.coachName || ''),
+        coachPhone: String(u.coachPhone || ''),
+        coachZalo: String(u.coachZalo || ''),
+        coachNote: String(u.coachNote || ''),
+        athleteCount: aths.length,
+        staffCount: stfs.length,
+        allEventsSummary: formatUnitAllEventsSummary(aths),
+        updatedAt: new Date().toLocaleString('vi-VN'),
+        athletes: aths.map(a => ({
+          id: a.id || '',
+          name: toUpperVi(a.name || ''),
+          gender: normalizeGenderUpper(a.gender),
+          dob: toUpperVi(a.dob || ''),
+          ageGroup: toUpperVi(a.ageGroup || ''),
+          memberId: toUpperVi(a.memberId || ''),
+          belt: toUpperVi(a.belt || ''),
+          dkCategory: toUpperVi(a.dkCategory || ''),
+          dkTeamCategory: toUpperVi(a.dkTeamCategory || ''),
+          dkMixCategory: toUpperVi(a.dkMixCategory || ''),
+          pmSingleCategory: toUpperVi(a.pmSingleCategory || ''),
+          pmPairCategory: toUpperVi(a.pmPairCategory || ''),
+          pmTeamCategory: toUpperVi(a.pmTeamCategory || '')
+        })),
+        staff: stfs.map(s => ({
+          id: s.id || '',
+          name: toUpperVi(s.name || ''),
+          role: toUpperVi(s.role || ''),
+          gender: normalizeGenderUpper(s.gender),
+          dob: toUpperVi(s.dob || ''),
+          belt: toUpperVi(s.belt || ''),
+          phone: String(s.phone || '')
+        }))
+      };
+    }
+
+    function postToGoogleSheetWebhook(payload) {
+      const url = getGoogleSheetWebhookUrl();
+      if (!url) return Promise.resolve(false);
+      return fetch(url, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      }).then(() => true).catch(() => false);
+    }
+
+    function scheduleGoogleSheetUnitSync(uKey) {
+      if (!uKey || !getGoogleSheetWebhookUrl()) return;
+      if (gsheetSyncTimers[uKey]) clearTimeout(gsheetSyncTimers[uKey]);
+      gsheetSyncTimers[uKey] = setTimeout(() => {
+        delete gsheetSyncTimers[uKey];
+        const unitPayload = buildGoogleSheetUnitPayload(uKey);
+        if (!unitPayload) return;
+        postToGoogleSheetWebhook({
+          action: 'sync_unit',
+          tournamentName: toUpperVi(regConfig.tournamentName || ''),
+          syncedAt: new Date().toLocaleString('vi-VN'),
+          unit: unitPayload
+        });
+      }, 650);
+    }
+
+    function syncDeletedUnitToGoogleSheet(uKey, unitObj, aths, stfs) {
+      if (!uKey || !getGoogleSheetWebhookUrl()) return;
+      if (gsheetSyncTimers[uKey]) { clearTimeout(gsheetSyncTimers[uKey]); delete gsheetSyncTimers[uKey]; }
+      postToGoogleSheetWebhook({
+        action: 'delete_unit',
+        tournamentName: toUpperVi(regConfig.tournamentName || ''),
+        syncedAt: new Date().toLocaleString('vi-VN'),
+        unitKey: uKey,
+        unit: {
+          unitKey: uKey,
+          loginName: toUpperVi(unitObj?.unitName || uKey),
+          password: String(unitObj?.password || ''),
+          unitName: toUpperVi(unitObj?.unitName || ''),
+          coachName: String(unitObj?.coachName || ''),
+          coachPhone: String(unitObj?.coachPhone || ''),
+          athleteCount: (aths || []).length,
+          staffCount: (stfs || []).length,
+          allEventsSummary: formatUnitAllEventsSummary(aths || [])
+        }
+      });
+    }
+
+    async function syncAllUnitsToGoogleSheet() {
+      const inpUrl = (document.getElementById('cfgGoogleSheetUrl')?.value || '').trim();
+      const targetUrl = inpUrl || getGoogleSheetWebhookUrl();
+      if (!/^https:\/\/script\.google\.com\/macros\/s\/.+/.test(targetUrl)) {
+        showToast('Vui lòng dán đúng link Web App Google Apps Script (https://script.google.com/macros/s/.../exec)!', 'error');
+        return;
+      }
+      if (inpUrl && inpUrl !== (regConfig.googleSheetUrl || '')) {
+        regConfig.googleSheetUrl = inpUrl;
+        regConfigRef.child('googleSheetUrl').set(inpUrl).catch(() => {});
+      }
+      const allUnitKeys = Object.keys(unitsMap || {}).sort((a, b) =>
+        (unitsMap[a]?.unitName || '').localeCompare(unitsMap[b]?.unitName || '', 'vi')
+      );
+      const unitsList = allUnitKeys.map(k => buildGoogleSheetUnitPayload(k)).filter(Boolean);
+      const stEl = document.getElementById('cfgSheetSyncStatus');
+      if (stEl) stEl.textContent = '⏳ Đang đẩy toàn bộ dữ liệu sang Google Sheet...';
+      const ok = await fetch(targetUrl, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          action: 'sync_all',
+          tournamentName: toUpperVi(regConfig.tournamentName || ''),
+          syncedAt: new Date().toLocaleString('vi-VN'),
+          units: unitsList
+        })
+      }).then(() => true).catch(() => false);
+      if (ok) {
+        const nowStr = new Date().toLocaleString('vi-VN');
+        if (stEl) stEl.textContent = `✅ Đã gửi đồng bộ ${unitsList.length} đơn vị lúc ${nowStr}`;
+        showToast(`✅ Đã đồng bộ toàn bộ ${unitsList.length} đơn vị & nội dung sang Google Sheet!`);
+      } else {
+        if (stEl) stEl.textContent = '❌ Gửi dữ liệu thất bại, kiểm tra mạng/link Script';
+        showToast('Không thể gửi dữ liệu sang Google Sheet, hãy kiểm tra lại link Web App!', 'error');
+      }
+    }
+
+    function getGoogleAppsScriptSourceCode() {
+      return [
+        "function doGet(e) {",
+        "  try {",
+        "    var ss = SpreadsheetApp.getActiveSpreadsheet();",
+        "    var readSheet = function(name) {",
+        "      var sh = ss.getSheetByName(name);",
+        "      if (!sh || sh.getLastRow() <= 1) return [];",
+        "      var vals = sh.getDataRange().getDisplayValues();",
+        "      var headers = vals[0];",
+        "      var rows = [];",
+        "      for (var i = 1; i < vals.length; i++) {",
+        "        var obj = {};",
+        "        var hasAny = false;",
+        "        for (var j = 0; j < headers.length; j++) {",
+        "          var v = String(vals[i][j] || '').trim();",
+        "          if (v) hasAny = true;",
+        "          obj[headers[j]] = v;",
+        "        }",
+        "        if (hasAny) rows.push(obj);",
+        "      }",
+        "      return rows;",
+        "    };",
+        "    var payload = {",
+        "      ok: true,",
+        "      units: readSheet('DonVi_TaiKhoan'),",
+        "      athletes: readSheet('NoiDung_VDV'),",
+        "      staff: readSheet('CanBo_HLV_SSV')",
+        "    };",
+        "    return ContentService.createTextOutput(JSON.stringify(payload)).setMimeType(ContentService.MimeType.JSON);",
+        "  } catch (err) {",
+        "    return ContentService.createTextOutput(JSON.stringify({ ok: false, error: String(err) })).setMimeType(ContentService.MimeType.JSON);",
+        "  }",
+        "}",
+        "",
+        "function doPost(e) {",
+        "  var lock = LockService.getScriptLock();",
+        "  lock.waitLock(15000);",
+        "  try {",
+        "    var data = JSON.parse((e && e.postData && e.postData.contents) ? e.postData.contents : '{}');",
+        "    var ss = SpreadsheetApp.getActiveSpreadsheet();",
+        "    var shUnits = ensureSheet_(ss, 'DonVi_TaiKhoan', [",
+        "      'Mã ĐV (Key)', 'Tên đăng nhập', 'Mật khẩu', 'Tên Đơn Vị', 'HLV / Trưởng đoàn',",
+        "      'SĐT', 'Zalo / Email', 'Ghi chú', 'Tổng VĐV', 'Tổng CB/HLV', 'Tất cả nội dung đăng ký', 'Cập nhật lần cuối'",
+        "    ]);",
+        "    var shAths = ensureSheet_(ss, 'NoiDung_VDV', [",
+        "      'Mã ĐV (Key)', 'Tên Đơn Vị', 'HLV', 'SĐT', 'Mã VĐV', 'Họ Tên VĐV', 'Giới tính',",
+        "      'Ngày sinh', 'Lứa tuổi', 'Mã HV', 'Cấp đai', 'Đối kháng CN', 'Đối kháng ĐĐ',",
+        "      'Đối kháng Mix', 'Quyền CN', 'Quyền Đôi', 'Quyền ĐĐ', 'Cập nhật lúc'",
+        "    ]);",
+        "    var shStaff = ensureSheet_(ss, 'CanBo_HLV_SSV', [",
+        "      'Mã ĐV (Key)', 'Tên Đơn Vị', 'Mã CB', 'Họ Tên', 'Chức vụ', 'Giới tính', 'Ngày sinh', 'Cấp đai', 'SĐT', 'Cập nhật lúc'",
+        "    ]);",
+        "    var nowStr = data.syncedAt || Utilities.formatDate(new Date(), 'Asia/Ho_Chi_Minh', 'dd/MM/yyyy HH:mm:ss');",
+        "",
+        "    if (data.action === 'sync_unit' && data.unit) {",
+        "      upsertUnit_(shUnits, shAths, shStaff, data.unit, nowStr);",
+        "    } else if (data.action === 'delete_unit' && data.unitKey) {",
+        "      var shDel = ensureSheet_(ss, 'LichSu_Xoa', ['Thời gian xóa', 'Mã ĐV', 'Tên Đơn Vị', 'Mật khẩu', 'HLV', 'SĐT', 'Nội dung trước khi xóa']);",
+        "      var u = data.unit || {};",
+        "      shDel.appendRow([nowStr, data.unitKey, u.unitName || '', u.password || '', u.coachName || '', u.coachPhone || '', u.allEventsSummary || '']);",
+        "      removeRowsByUnitKey_(shUnits, data.unitKey);",
+        "      removeRowsByUnitKey_(shAths, data.unitKey);",
+        "      removeRowsByUnitKey_(shStaff, data.unitKey);",
+        "    } else if (data.action === 'sync_all' && Array.isArray(data.units)) {",
+        "      clearBodyRows_(shUnits);",
+        "      clearBodyRows_(shAths);",
+        "      clearBodyRows_(shStaff);",
+        "      var uRows = [], aRows = [], sRows = [];",
+        "      data.units.forEach(function(u) {",
+        "        uRows.push(buildUnitRow_(u, nowStr));",
+        "        (u.athletes || []).forEach(function(a) { aRows.push(buildAthleteRow_(u, a, nowStr)); });",
+        "        (u.staff || []).forEach(function(s) { sRows.push(buildStaffRow_(u, s, nowStr)); });",
+        "      });",
+        "      if (uRows.length) shUnits.getRange(2, 1, uRows.length, uRows[0].length).setValues(uRows);",
+        "      if (aRows.length) shAths.getRange(2, 1, aRows.length, aRows[0].length).setValues(aRows);",
+        "      if (sRows.length) shStaff.getRange(2, 1, sRows.length, sRows[0].length).setValues(sRows);",
+        "    }",
+        "    return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);",
+        "  } catch (err) {",
+        "    return ContentService.createTextOutput(JSON.stringify({ ok: false, error: String(err) })).setMimeType(ContentService.MimeType.JSON);",
+        "  } finally {",
+        "    lock.releaseLock();",
+        "  }",
+        "}",
+        "",
+        "function ensureSheet_(ss, name, headers) {",
+        "  var sh = ss.getSheetByName(name);",
+        "  if (!sh) {",
+        "    sh = ss.insertSheet(name);",
+        "    sh.getRange(1, 1, 1, headers.length).setValues([headers]).setFontWeight('bold').setBackground('#0f172a').setFontColor('#ffffff');",
+        "    sh.setFrozenRows(1);",
+        "  } else if (sh.getLastRow() === 0) {",
+        "    sh.getRange(1, 1, 1, headers.length).setValues([headers]).setFontWeight('bold').setBackground('#0f172a').setFontColor('#ffffff');",
+        "    sh.setFrozenRows(1);",
+        "  }",
+        "  return sh;",
+        "}",
+        "",
+        "function clearBodyRows_(sh) {",
+        "  if (sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, sh.getLastColumn()).clearContent();",
+        "}",
+        "",
+        "function removeRowsByUnitKey_(sh, unitKey) {",
+        "  var last = sh.getLastRow();",
+        "  if (last <= 1) return;",
+        "  var keys = sh.getRange(2, 1, last - 1, 1).getValues();",
+        "  for (var i = keys.length - 1; i >= 0; i--) {",
+        "    if (String(keys[i][0]) === String(unitKey)) sh.deleteRow(i + 2);",
+        "  }",
+        "}",
+        "",
+        "function buildUnitRow_(u, nowStr) {",
+        "  return [",
+        "    u.unitKey || '', u.loginName || u.unitName || '', \"'\" + (u.password || ''),",
+        "    u.unitName || '', u.coachName || '', \"'\" + (u.coachPhone || ''),",
+        "    u.coachZalo || '', u.coachNote || '', u.athleteCount || 0, u.staffCount || 0,",
+        "    u.allEventsSummary || '', u.updatedAt || nowStr",
+        "  ];",
+        "}",
+        "",
+        "function buildAthleteRow_(u, a, nowStr) {",
+        "  return [",
+        "    u.unitKey || '', u.unitName || '', u.coachName || '', \"'\" + (u.coachPhone || ''),",
+        "    a.id || '', a.name || '', a.gender || '', \"'\" + (a.dob || ''), a.ageGroup || '',",
+        "    a.memberId || '', a.belt || '', a.dkCategory || '', a.dkTeamCategory || '',",
+        "    a.dkMixCategory || '', a.pmSingleCategory || '', a.pmPairCategory || '', a.pmTeamCategory || '', nowStr",
+        "  ];",
+        "}",
+        "",
+        "function buildStaffRow_(u, s, nowStr) {",
+        "  return [",
+        "    u.unitKey || '', u.unitName || '', s.id || '', s.name || '', s.role || '',",
+        "    s.gender || '', \"'\" + (s.dob || ''), s.belt || '', \"'\" + (s.phone || ''), nowStr",
+        "  ];",
+        "}",
+        "",
+        "function upsertUnit_(shUnits, shAths, shStaff, u, nowStr) {",
+        "  var unitRow = buildUnitRow_(u, nowStr);",
+        "  var lastU = shUnits.getLastRow();",
+        "  var foundRow = -1;",
+        "  if (lastU > 1) {",
+        "    var uKeys = shUnits.getRange(2, 1, lastU - 1, 1).getValues();",
+        "    for (var i = 0; i < uKeys.length; i++) {",
+        "      if (String(uKeys[i][0]) === String(u.unitKey)) { foundRow = i + 2; break; }",
+        "    }",
+        "  }",
+        "  if (foundRow > 0) shUnits.getRange(foundRow, 1, 1, unitRow.length).setValues([unitRow]);",
+        "  else shUnits.appendRow(unitRow);",
+        "",
+        "  removeRowsByUnitKey_(shAths, u.unitKey);",
+        "  var aRows = (u.athletes || []).map(function(a) { return buildAthleteRow_(u, a, nowStr); });",
+        "  if (aRows.length) shAths.getRange(shAths.getLastRow() + 1, 1, aRows.length, aRows[0].length).setValues(aRows);",
+        "",
+        "  removeRowsByUnitKey_(shStaff, u.unitKey);",
+        "  var sRows = (u.staff || []).map(function(s) { return buildStaffRow_(u, s, nowStr); });",
+        "  if (sRows.length) shStaff.getRange(shStaff.getLastRow() + 1, 1, sRows.length, sRows[0].length).setValues(sRows);",
+        "}"
+      ].join('\n');
+    }
+
+    function copyGoogleAppsScriptCode() {
+      const code = getGoogleAppsScriptSourceCode();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code)
+          .then(() => showToast('📋 Đã copy mã Google Apps Script! Dán vào Tiện ích mở rộng → Apps Script trên Google Sheet.'))
+          .catch(() => showToast('Không thể copy tự động, vui lòng cấp quyền clipboard!', 'error'));
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = code;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        showToast('📋 Đã copy mã Google Apps Script!');
+      }
+    }
+
+    /* ================= SAO LƯU FULL JSON & KHÔI PHỤC TỪ GOOGLE SHEET / EXCEL / JSON ================= */
+    function cleanSheetText(val) {
+      return String(val == null ? '' : val).replace(/^'+/, '').trim();
+    }
+
+    function pickRowField(row, keys) {
+      if (!row || typeof row !== 'object') return '';
+      for (const rk of Object.keys(row)) {
+        const n = normalizeSearch(rk);
+        if (keys.some(k => n === k || n.includes(k))) {
+          return cleanSheetText(row[rk]);
+        }
+      }
+      return '';
+    }
+
+    async function downloadFullTournamentJsonBackup(silent = false) {
+      try {
+        if (!silent) showToast('⏳ Đang gom toàn bộ dữ liệu giải đấu để tải bản sao lưu...');
+        const snap = await regRootRef.once('value');
+        const fullData = snap.val() || {};
+        const backupObj = {
+          backupFormat: 'fox_taekwondo_registration_v1',
+          exportedAt: new Date().toISOString(),
+          tournamentName: toUpperVi(regConfig.tournamentName || 'GIAI_TAEKWONDO'),
+          data: fullData
+        };
+        const blob = new Blob([JSON.stringify(backupObj, null, 2)], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const stamp = new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '');
+        const slug = slugifyUnitKey(regConfig.tournamentName || 'giai_taekwondo').slice(0, 40);
+        a.href = url;
+        a.download = `Backup_Giai_${slug}_${stamp}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        if (!silent) showToast('✅ Đã tải file sao lưu đầy đủ (.JSON) về máy!');
+        return true;
+      } catch (err) {
+        showToast('Lỗi khi xuất file sao lưu JSON!', 'error');
+        return false;
+      }
+    }
+
+    function convertSheetRowsToFirebaseMaps(unitRows, athRows, staffRows) {
+      const nextUnits = {};
+      const nextAthletes = {};
+      const nextStaff = {};
+      const now = Date.now();
+
+      (unitRows || []).forEach((r, idx) => {
+        const unitName = toUpperVi(pickRowField(r, ['ten don vi', 'ten dang nhap']));
+        const rawKey = pickRowField(r, ['ma dv', 'unitkey']);
+        if (!unitName && !rawKey) return;
+        const uKey = rawKey || slugifyUnitKey(unitName);
+        nextUnits[uKey] = {
+          unitKey: uKey,
+          unitName: unitName || toUpperVi(uKey),
+          password: pickRowField(r, ['mat khau', 'password']) || '123456',
+          coachName: pickRowField(r, ['hlv', 'truong doan', 'coachname']),
+          coachPhone: pickRowField(r, ['sdt', 'so dien thoai', 'coachphone']),
+          coachZalo: pickRowField(r, ['zalo', 'email', 'coachzalo']),
+          coachNote: pickRowField(r, ['ghi chu', 'coachnote']),
+          createdAt: now + idx,
+          updatedAt: now
+        };
+      });
+
+      (athRows || []).forEach((r, idx) => {
+        const name = toUpperVi(pickRowField(r, ['ho ten vdv', 'ho ten', 'ten vdv']));
+        if (!name) return;
+        const unitName = toUpperVi(pickRowField(r, ['ten don vi', 'don vi']));
+        const rawUKey = pickRowField(r, ['ma dv', 'unitkey']);
+        const uKey = rawUKey || slugifyUnitKey(unitName || 'chua_ro');
+        if (!nextUnits[uKey]) {
+          nextUnits[uKey] = {
+            unitKey: uKey,
+            unitName: unitName || toUpperVi(uKey),
+            password: '123456',
+            coachName: pickRowField(r, ['hlv']),
+            coachPhone: pickRowField(r, ['sdt']),
+            coachZalo: '',
+            coachNote: '',
+            createdAt: now + idx,
+            updatedAt: now
+          };
+        }
+        const athId = pickRowField(r, ['ma vdv']) || (`ath_rst_${now}_${idx}_${Math.random().toString(36).slice(2, 5)}`);
+        const gRaw = normalizeSearch(pickRowField(r, ['gioi tinh']));
+        const dobVal = toUpperVi(pickRowField(r, ['ngay sinh', 'nam sinh']));
+        const infoEx = getAgeInfoFromDob(dobVal);
+        const autoAgeGrp = infoEx ? resolveAgeGroupForAge(infoEx.age) : '';
+        nextAthletes[athId] = {
+          id: athId,
+          unitKey: uKey,
+          unitName: nextUnits[uKey].unitName,
+          name,
+          gender: gRaw.includes('nu') ? 'NỮ' : 'NAM',
+          dob: dobVal,
+          ageGroup: toUpperVi(pickRowField(r, ['lua tuoi'])) || autoAgeGrp,
+          memberId: toUpperVi(pickRowField(r, ['ma hv', 'ma hoi vien'])),
+          belt: toUpperVi(pickRowField(r, ['cap dai', 'dai'])),
+          photoUrl: pickRowField(r, ['link anh', 'photourl']),
+          hasAvatar: false,
+          dkCategory: toUpperVi(pickRowField(r, ['doi khang cn', 'noi dung doi khang'])),
+          dkTeamCategory: toUpperVi(pickRowField(r, ['doi khang dd', 'doi khang dong doi'])),
+          dkMixCategory: toUpperVi(pickRowField(r, ['doi khang mix', 'doi khang hon hop'])),
+          pmSingleCategory: toUpperVi(pickRowField(r, ['quyen cn', 'quyen ca nhan'])),
+          pmPairCategory: toUpperVi(pickRowField(r, ['quyen doi'])),
+          pmTeamCategory: toUpperVi(pickRowField(r, ['quyen dd', 'quyen dong doi'])),
+          createdAt: now + idx,
+          updatedAt: now
+        };
+      });
+
+      (staffRows || []).forEach((r, idx) => {
+        const name = toUpperVi(pickRowField(r, ['ho ten']));
+        if (!name) return;
+        const unitName = toUpperVi(pickRowField(r, ['ten don vi', 'don vi']));
+        const rawUKey = pickRowField(r, ['ma dv', 'unitkey']);
+        const uKey = rawUKey || slugifyUnitKey(unitName || 'chua_ro');
+        if (!nextUnits[uKey]) {
+          nextUnits[uKey] = {
+            unitKey: uKey,
+            unitName: unitName || toUpperVi(uKey),
+            password: '123456',
+            coachName: name,
+            coachPhone: pickRowField(r, ['sdt']),
+            coachZalo: '',
+            coachNote: '',
+            createdAt: now + idx,
+            updatedAt: now
+          };
+        }
+        const stfId = pickRowField(r, ['ma cb']) || (`stf_rst_${now}_${idx}_${Math.random().toString(36).slice(2, 5)}`);
+        const gRaw = normalizeSearch(pickRowField(r, ['gioi tinh']));
+        nextStaff[stfId] = {
+          id: stfId,
+          unitKey: uKey,
+          unitName: nextUnits[uKey].unitName,
+          role: toUpperVi(pickRowField(r, ['chuc vu'])) || 'TRƯỞNG ĐOÀN',
+          name,
+          gender: gRaw.includes('nu') ? 'NỮ' : 'NAM',
+          dob: toUpperVi(pickRowField(r, ['ngay sinh'])),
+          belt: toUpperVi(pickRowField(r, ['cap dai', 'dai'])),
+          phone: pickRowField(r, ['sdt']),
+          photoUrl: '',
+          hasAvatar: false,
+          createdAt: now + idx,
+          updatedAt: now
+        };
+      });
+
+      return { nextUnits, nextAthletes, nextStaff };
+    }
+
+    async function applyRestoredMapsToFirebase(nextUnits, nextAthletes, nextStaff, sourceLabel) {
+      const uCnt = Object.keys(nextUnits).length;
+      const aCnt = Object.keys(nextAthletes).length;
+      const sCnt = Object.keys(nextStaff).length;
+      if (!uCnt && !aCnt && !sCnt) {
+        showToast(`Không tìm thấy dữ liệu hợp lệ trong ${sourceLabel}!`, 'error');
+        return;
+      }
+      const modeReplace = confirm(
+        `Đã đọc được từ ${sourceLabel}:\n` +
+        `• ${uCnt} Đơn vị (kèm tài khoản & mật khẩu)\n` +
+        `• ${aCnt} Vận động viên & nội dung thi đấu\n` +
+        `• ${sCnt} Trưởng/Phó đoàn, HLV, Săn sóc viên\n\n` +
+        `Bấm [OK] để THAY THẾ toàn bộ danh sách hiện tại trên web.\n` +
+        `Bấm [Hủy / Cancel] để chuyển sang chọn GỘP BỔ SUNG (giữ dữ liệu cũ).`
+      );
+
+      if (modeReplace) {
+        await regRootRef.update({
+          units: nextUnits,
+          athletes: nextAthletes,
+          staff: nextStaff
+        });
+        markBtcEditedWhileLocked();
+        showToast(`✅ Đã khôi phục (thay thế): ${uCnt} đơn vị, ${aCnt} VĐV, ${sCnt} cán bộ!`);
+      } else {
+        if (!confirm(`Xác nhận GỘP BỔ SUNG ${uCnt} đơn vị, ${aCnt} VĐV, ${sCnt} cán bộ vào dữ liệu hiện có?`)) return;
+        const multi = {};
+        Object.entries(nextUnits).forEach(([k, v]) => { multi[`units/${k}`] = v; });
+        Object.entries(nextAthletes).forEach(([k, v]) => { multi[`athletes/${k}`] = v; });
+        Object.entries(nextStaff).forEach(([k, v]) => { multi[`staff/${k}`] = v; });
+        await regRootRef.update(multi);
+        markBtcEditedWhileLocked();
+        showToast(`✅ Đã gộp khôi phục: ${uCnt} đơn vị, ${aCnt} VĐV, ${sCnt} cán bộ!`);
+      }
+    }
+
+    async function restoreFromGoogleSheetLive() {
+      const inpUrl = (document.getElementById('cfgGoogleSheetUrl')?.value || '').trim();
+      const targetUrl = inpUrl || getGoogleSheetWebhookUrl();
+      if (!/^https:\/\/script\.google\.com\/macros\/s\/.+/.test(targetUrl)) {
+        showToast('Vui lòng dán đúng link Web App Google Apps Script trước khi khôi phục!', 'error');
+        return;
+      }
+      const stEl = document.getElementById('cfgSheetSyncStatus');
+      if (stEl) stEl.textContent = '⏳ Đang kéo dữ liệu từ Google Sheet về web...';
+      try {
+        const sep = targetUrl.includes('?') ? '&' : '?';
+        const res = await fetch(`${targetUrl}${sep}action=export_all`, { method: 'GET' });
+        const json = await res.json();
+        if (!json || !json.ok) {
+          throw new Error(json?.error || 'Script chưa có hàm doGet');
+        }
+        const { nextUnits, nextAthletes, nextStaff } = convertSheetRowsToFirebaseMaps(json.units, json.athletes, json.staff);
+        await applyRestoredMapsToFirebase(nextUnits, nextAthletes, nextStaff, 'Google Sheet');
+        if (stEl) stEl.textContent = `✅ Đã khôi phục từ Google Sheet lúc ${new Date().toLocaleString('vi-VN')}`;
+      } catch (err) {
+        if (stEl) stEl.textContent = '⚠️ Chưa kéo trực tiếp được — hãy cập nhật Mã Script mới (có doGet) hoặc tải file .xlsx rồi khôi phục';
+        showToast('Không đọc được trực tiếp từ Google Sheet! Hãy bấm "Copy Mã Script" mới (có hỗ trợ doGet) rồi Triển khai lại, HOẶC tải Google Sheet về dạng .xlsx và dùng nút "Khôi Phục Từ File Excel".', 'error');
+      }
+    }
+
+    function handleBtcBackupRestoreFile(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const fnLower = (file.name || '').toLowerCase();
+
+      if (fnLower.endsWith('.json')) {
+        const reader = new FileReader();
+        reader.onload = async (ev) => {
+          try {
+            const parsed = JSON.parse(String(ev.target.result || '{}'));
+            const payload = parsed.backupFormat === 'fox_taekwondo_registration_v1' && parsed.data ? parsed.data : parsed;
+            if (!payload || typeof payload !== 'object' || (!payload.units && !payload.athletes && !payload.config)) {
+              showToast('File JSON không đúng định dạng sao lưu của hệ thống!', 'error');
+              return;
+            }
+            const uCnt = Object.keys(payload.units || {}).length;
+            const aCnt = Object.keys(payload.athletes || {}).length;
+            const sCnt = Object.keys(payload.staff || {}).length;
+            const avCnt = Object.keys(payload.avatars || {}).length;
+            if (!confirm(
+              `Khôi phục TOÀN BỘ dữ liệu từ file JSON "${file.name}"?\n\n` +
+              `• ${uCnt} Đơn vị • ${aCnt} VĐV • ${sCnt} Cán bộ/HLV/SSV • ${avCnt} ảnh thẻ\n` +
+              `• Kèm cấu hình giải, danh mục nội dung, Logo BTC & Mẫu thẻ (nếu có trong file).\n\n` +
+              `Lưu ý: Thao tác này sẽ ghi đè dữ liệu hiện tại trên web.`
+            )) return;
+            await regRootRef.set(payload);
+            showToast(`✅ Đã khôi phục hoàn chỉnh từ file JSON (${uCnt} đơn vị, ${aCnt} VĐV, ${avCnt} ảnh thẻ)!`);
+          } catch (err) {
+            showToast('Lỗi đọc file JSON sao lưu!', 'error');
+          } finally {
+            e.target.value = '';
+          }
+        };
+        reader.readAsText(file, 'utf-8');
+        return;
+      }
+
+      // Khôi phục từ file Excel (.xlsx / .xls) tải về từ Google Sheet
+      const reader = new FileReader();
+      reader.onload = async (ev) => {
+        try {
+          const wb = XLSX.read(new Uint8Array(ev.target.result), { type: 'array' });
+          const findSheetRows = (nameKeywords) => {
+            const matchName = wb.SheetNames.find(sn => {
+              const norm = normalizeSearch(sn);
+              return nameKeywords.some(k => norm.includes(k));
+            });
+            return matchName ? XLSX.utils.sheet_to_json(wb.Sheets[matchName], { defval: '' }) : [];
+          };
+          const unitRows = findSheetRows(['donvi_taikhoan', 'don vi', 'tai khoan', 'lienhe_hlv']);
+          const athRows = findSheetRows(['noidung_vdv', 'dangky', 'vdv']);
+          const staffRows = findSheetRows(['canbo_hlv_ssv', 'canbo', 'banhuanluyen', 'lanhdao']);
+
+          if (!unitRows.length && !athRows.length && !staffRows.length && wb.SheetNames.length) {
+            // Fallback: đọc sheet đầu tiên như bảng VĐV
+            const fallbackRows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: '' });
+            const { nextUnits, nextAthletes, nextStaff } = convertSheetRowsToFirebaseMaps([], fallbackRows, []);
+            await applyRestoredMapsToFirebase(nextUnits, nextAthletes, nextStaff, `File Excel "${file.name}"`);
+          } else {
+            const { nextUnits, nextAthletes, nextStaff } = convertSheetRowsToFirebaseMaps(unitRows, athRows, staffRows);
+            await applyRestoredMapsToFirebase(nextUnits, nextAthletes, nextStaff, `File Excel "${file.name}"`);
+          }
+        } catch (err) {
+          showToast('Lỗi đọc file Excel khôi phục! Hãy tải Google Sheet về dạng .xlsx rồi thử lại.', 'error');
+        } finally {
+          e.target.value = '';
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    /* ================= XÓA SẠCH DỮ LIỆU GIẢI CŨ ĐỂ TẠO GIẢI MỚI ================= */
+    function openResetTournamentModal() {
+      if (currentSessionRole !== 'btc') return;
+      const uCnt = Object.keys(unitsMap || {}).length;
+      const aCnt = getAllAthletes().length;
+      const sCnt = getAllStaff().length;
+      const sumEl = document.getElementById('resetCurrentSummary');
+      if (sumEl) {
+        sumEl.textContent = `Hiện có: ${uCnt} Đơn vị • ${aCnt} VĐV • ${sCnt} Cán bộ/HLV/SSV (${toUpperVi(regConfig.tournamentName || '')})`;
+      }
+      document.getElementById('resetAutoBackupChk').checked = true;
+      document.getElementById('resetClearInfoChk').checked = false;
+      document.getElementById('resetEventsDefaultChk').checked = false;
+      document.getElementById('resetDesignAssetsChk').checked = false;
+      document.getElementById('resetClearGoogleSheetChk').checked = false;
+      const pinEl = document.getElementById('resetConfirmPinInput');
+      if (pinEl) pinEl.value = '';
+      document.getElementById('resetTournamentModal').classList.remove('hidden');
+      setTimeout(() => { if (pinEl) pinEl.focus(); }, 60);
+    }
+
+    function closeResetTournamentModal() {
+      document.getElementById('resetTournamentModal').classList.add('hidden');
+    }
+
+    async function executeResetTournament() {
+      if (currentSessionRole !== 'btc') return;
+      const enteredPin = (document.getElementById('resetConfirmPinInput')?.value || '').trim();
+      const correctPin = String(regConfig.btcPin || '9999').trim();
+      if (enteredPin !== correctPin) {
+        showToast('Mật khẩu Ban Tổ Chức không đúng — đã hủy thao tác xóa!', 'error');
+        document.getElementById('resetConfirmPinInput')?.focus();
+        return;
+      }
+
+      const doBackup = !!document.getElementById('resetAutoBackupChk')?.checked;
+      const clearInfo = !!document.getElementById('resetClearInfoChk')?.checked;
+      const resetEvents = !!document.getElementById('resetEventsDefaultChk')?.checked;
+      const clearAssets = !!document.getElementById('resetDesignAssetsChk')?.checked;
+      const clearSheet = !!document.getElementById('resetClearGoogleSheetChk')?.checked;
+
+      const btn = document.getElementById('resetConfirmBtn');
+      if (btn) { btn.disabled = true; btn.textContent = '⏳ Đang xử lý...'; }
+
+      try {
+        if (doBackup) {
+          await downloadFullTournamentJsonBackup(true);
+        }
+
+        const prevSheetUrl = getGoogleSheetWebhookUrl();
+        const updates = {
+          units: null,
+          athletes: null,
+          staff: null,
+          avatars: null,
+          'config/isLocked': false,
+          'config/lockedAt': 0,
+          'config/lastModifiedAt': 0,
+          'config/deadline': '',
+          'config/deadlineIso': '',
+          'config/weightToleranceByAge': {}
+        };
+
+        if (clearInfo) {
+          updates['config/tournamentName'] = 'GIẢI TAEKWONDO MỚI 2026';
+          updates['config/dateRange'] = '';
+          updates['config/address'] = '';
+          updates['config/mapUrl'] = '';
+          updates['config/regulations'] = '';
+          updates['config/regulationsUrl'] = '';
+          updates['config/googleSheetUrl'] = '';
+        }
+        if (resetEvents) {
+          updates['config/ageGroups'] = DEFAULT_AGE_GROUPS.slice();
+          updates['config/events'] = buildStandardTemplateEvents(['u12', '12_14', '15_17', '18_20'], true, true, true);
+        }
+        if (clearAssets) {
+          updates['logo'] = null;
+          updates['cardTemplates'] = null;
+          updates['cardTemplateBgs'] = null;
+        }
+
+        await regRootRef.update(updates);
+
+        if (clearSheet && prevSheetUrl) {
+          await fetch(prevSheetUrl, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'sync_all',
+              tournamentName: 'GIẢI MỚI',
+              syncedAt: new Date().toLocaleString('vi-VN'),
+              units: []
+            })
+          }).catch(() => {});
+        }
+
+        avatarCache = {};
+        selectedCardKeys.clear();
+        cardSelectionInitialized = false;
+        if (clearAssets) {
+          btcHeaderLogoDataUrl = '';
+          try { localStorage.removeItem(BTC_LOGO_CACHE_KEY); } catch (e) {}
+          cardTemplates = { athlete: createDefaultCardTemplate('athlete'), staff: createDefaultCardTemplate('staff') };
+          cardTemplateBgs = { athlete: '', staff: '' };
+        }
+
+        closeResetTournamentModal();
+        showToast('✅ Đã xóa sạch dữ liệu giải cũ! Hệ thống đã sẵn sàng cho giải đấu mới.');
+      } catch (err) {
+        showToast('Lỗi khi xóa dữ liệu giải cũ trên Firebase!', 'error');
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = '🗑️ Xác Nhận Xóa & Tạo Giải Mới'; }
+      }
+    }
+
     function showToast(msg, type = 'success') {
       const box = document.getElementById('toastContainer');
       const el = document.createElement('div');
@@ -3315,8 +4167,11 @@
       const clickCls = isBtc ? 'cursor-pointer hover:bg-slate-950/85' : '';
 
       if (regConfig.isLocked) {
+        const isLoggedIn = isBtc || (currentSessionRole === 'unit' && !!currentUnitKey && !!unitsMap[currentUnitKey]);
         statusPill.className = `countdown-pill-status inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-[0.6875rem] font-black uppercase bg-slate-950/70 text-red-200 border border-red-300/80 shadow ${clickCls}`;
-        statusPill.innerHTML = '🔒 Đã khóa đăng ký • Đã mở Link Schema';
+        statusPill.innerHTML = isLoggedIn
+          ? '🔒 Đã khóa đăng ký • Đã mở Link Schema'
+          : '🔒 Đã khóa đăng ký';
         return;
       }
 
@@ -3406,9 +4261,21 @@
       const unitSchemaBtn = document.getElementById('unitLockedSchemaBtn');
       const schemaHref = (regConfig.schemaUrl || 'schema-v7.html').trim() || 'schema-v7.html';
 
+      const isUnitLoggedIn = currentSessionRole === 'unit' && !!currentUnitKey && !!unitsMap[currentUnitKey];
+      const isBtcLoggedIn = currentSessionRole === 'btc';
+      const canSeeSchemaBtn = isUnitLoggedIn || isBtcLoggedIn;
+
       if (linkBtn) {
-        linkBtn.href = schemaHref;
-        if (regConfig.isLocked) {
+        if (!canSeeSchemaBtn) {
+          // Trang chủ khi chưa đăng nhập: luôn ẩn hoàn toàn Link Schema
+          linkBtn.classList.add('hidden', 'schema-link-locked', 'bg-slate-950/60', 'border-white/30', 'text-white');
+          linkBtn.classList.remove('schema-link-unlocked', 'bg-gradient-to-r', 'from-emerald-500', 'to-teal-500', 'border-emerald-300', 'text-black', 'hover:from-emerald-400', 'hover:to-teal-400');
+          linkBtn.removeAttribute('href');
+          linkBtn.setAttribute('aria-disabled', 'true');
+          linkBtn.setAttribute('tabindex', '-1');
+        } else if (regConfig.isLocked) {
+          // Đã đăng nhập (HLV / BTC) & BTC đã khóa đăng ký -> Hiện sáng và bấm được
+          linkBtn.href = schemaHref;
           linkBtn.classList.remove('hidden', 'schema-link-locked', 'bg-slate-950/60', 'border-white/30', 'text-white');
           linkBtn.classList.add('schema-link-unlocked', 'bg-gradient-to-r', 'from-emerald-500', 'to-teal-500', 'border-emerald-300', 'text-black', 'hover:from-emerald-400', 'hover:to-teal-400');
           linkBtn.removeAttribute('aria-disabled');
@@ -3417,11 +4284,13 @@
           if (linkIcon) linkIcon.textContent = '📊';
           if (linkText) linkText.textContent = 'Xem Sơ Đồ Thi Đấu (Schema) ↗';
         } else {
-          linkBtn.classList.add('hidden', 'schema-link-locked', 'bg-slate-950/60', 'border-white/30', 'text-white');
-          linkBtn.classList.remove('schema-link-unlocked', 'bg-gradient-to-r', 'from-emerald-500', 'to-teal-500', 'border-emerald-300', 'text-black', 'hover:from-emerald-400', 'hover:to-teal-400');
+          // Đã đăng nhập (HLV / BTC) nhưng chưa khóa đăng ký -> Vẫn hiện ở trạng thái khóa/mờ không bấm được
+          linkBtn.classList.remove('hidden', 'schema-link-unlocked', 'bg-gradient-to-r', 'from-emerald-500', 'to-teal-500', 'border-emerald-300', 'text-black', 'hover:from-emerald-400', 'hover:to-teal-400');
+          linkBtn.classList.add('schema-link-locked', 'bg-slate-950/60', 'border-white/30', 'text-white');
+          linkBtn.removeAttribute('href');
           linkBtn.setAttribute('aria-disabled', 'true');
           linkBtn.setAttribute('tabindex', '-1');
-          linkBtn.title = 'Link Schema sẽ tự động hiển thị khi BTC khóa đăng ký';
+          linkBtn.title = 'Link Schema hiện đang khóa — Sẽ tự động mở sau khi BTC khóa đăng ký';
           if (linkIcon) linkIcon.textContent = '🔒';
           if (linkText) linkText.textContent = 'Link Schema (Chờ khóa ĐK)';
         }
@@ -3608,6 +4477,8 @@
         updatedAt: Date.now()
       };
       regUnitsRef.child(uKey).set(payload).then(() => {
+        unitsMap[uKey] = payload;
+        scheduleGoogleSheetUnitSync(uKey);
         currentSessionRole = 'unit';
         currentUnitKey = uKey;
         activeUnitTab = 'stats';
@@ -3918,7 +4789,10 @@
         updates[`staff/${s.id}/unitName`] = unitName;
       });
       regRootRef.update(updates)
-        .then(() => showToast('Đã lưu thông tin đơn vị & liên hệ HLV!'))
+        .then(() => {
+          scheduleGoogleSheetUnitSync(currentUnitKey);
+          showToast('Đã lưu thông tin đơn vị & liên hệ HLV!');
+        })
         .catch(() => showToast('Lỗi khi lưu dữ liệu!', 'error'));
     }
 
@@ -4299,6 +5173,8 @@
             await regAthletesRef.child(editingAthId).remove();
             if (editingAthId !== staffId) await regAvatarsRef.child(editingAthId).remove().catch(() => {});
           }
+          scheduleGoogleSheetUnitSync(targetUnitKey);
+          if (prev.unitKey && prev.unitKey !== targetUnitKey) scheduleGoogleSheetUnitSync(prev.unitKey);
           closeAthleteModal();
           showToast(editingAthId ? `Đã cập nhật ${selectedRole} "${name}"!` : `Đã đăng ký ${selectedRole} "${name}" thành công!`);
         } catch (err) {
@@ -4399,6 +5275,8 @@
           if (editingAthId !== athId) await regAvatarsRef.child(editingAthId).remove().catch(() => {});
         }
         markBtcEditedWhileLocked();
+        scheduleGoogleSheetUnitSync(targetUnitKey);
+        if (prev.unitKey && prev.unitKey !== targetUnitKey) scheduleGoogleSheetUnitSync(prev.unitKey);
         closeAthleteModal();
         showToast(editingAthId ? `Đã cập nhật VĐV "${name}"!` : `Đã đăng ký VĐV "${name}" thành công!`);
       } catch (err) {
@@ -4414,7 +5292,8 @@
       const a = athletesMap[athId];
       if (!a) return;
       if (!confirm(`Xóa VĐV "${toUpperVi(a.name)}" (${toUpperVi(a.unitName)}) khỏi danh sách đăng ký?`)) return;
-      regAthletesRef.child(athId).remove().catch(() => {});
+      const affectedUKey = a.unitKey;
+      regAthletesRef.child(athId).remove().then(() => scheduleGoogleSheetUnitSync(affectedUKey)).catch(() => {});
       regAvatarsRef.child(athId).remove().catch(() => {});
       markBtcEditedWhileLocked();
       showToast(`Đã xóa VĐV "${toUpperVi(a.name)}"!`);
@@ -4428,7 +5307,8 @@
       const s = staffMap[staffId];
       if (!s) return;
       if (!confirm(`Xóa ${toUpperVi(s.role)} "${toUpperVi(s.name)}" (${toUpperVi(s.unitName)}) khỏi danh sách?`)) return;
-      regStaffRef.child(staffId).remove().catch(() => {});
+      const affectedUKey = s.unitKey;
+      regStaffRef.child(staffId).remove().then(() => scheduleGoogleSheetUnitSync(affectedUKey)).catch(() => {});
       regAvatarsRef.child(staffId).remove().catch(() => {});
       showToast(`Đã xóa ${toUpperVi(s.role)} "${toUpperVi(s.name)}"!`);
     }
@@ -4527,6 +5407,7 @@
           });
           if (!added) { showToast('Không đọc được tên VĐV hợp lệ từ file Excel!', 'error'); return; }
           await regAthletesRef.update(updates);
+          scheduleGoogleSheetUnitSync(currentUnitKey);
           showToast(`✅ Đã nhập thành công ${added} VĐV từ Excel!`);
         } catch (err) {
           showToast('Lỗi đọc file Excel, vui lòng kiểm tra lại định dạng!', 'error');
@@ -4955,6 +5836,7 @@
       });
       regRootRef.update(updates).then(() => {
         markBtcEditedWhileLocked();
+        scheduleGoogleSheetUnitSync(uKey);
         closeBtcUnitModal();
         showToast(`Đã lưu thông tin đơn vị "${unitName}"!`);
       });
@@ -4976,7 +5858,11 @@
         updates[`staff/${s.id}`] = null;
         updates[`avatars/${s.id}`] = null;
       });
-      regRootRef.update(updates).then(() => { markBtcEditedWhileLocked(); showToast(`Đã xóa đơn vị "${u.unitName}"!`); });
+      regRootRef.update(updates).then(() => {
+        markBtcEditedWhileLocked();
+        syncDeletedUnitToGoogleSheet(uKey, u, aths, stfs);
+        showToast(`Đã xóa đơn vị "${u.unitName}"!`);
+      });
     }
 
     function exportUnitsContactExcel() {
@@ -5274,19 +6160,23 @@
       else list.push(newObj);
 
       const multiUpd = { 'config/events': list };
+      const touchedUnits = new Set();
       if (oldTitle && normalizeSearch(oldTitle) !== normalizeSearch(title)) {
         const oldNorm = normalizeSearch(oldTitle);
         getAllAthletes().forEach(a => {
-          if (normalizeSearch(a.dkCategory) === oldNorm) multiUpd[`athletes/${a.id}/dkCategory`] = title;
-          if (normalizeSearch(a.dkTeamCategory) === oldNorm) multiUpd[`athletes/${a.id}/dkTeamCategory`] = title;
-          if (normalizeSearch(a.dkMixCategory) === oldNorm) multiUpd[`athletes/${a.id}/dkMixCategory`] = title;
-          if (normalizeSearch(a.pmSingleCategory) === oldNorm) multiUpd[`athletes/${a.id}/pmSingleCategory`] = title;
-          if (normalizeSearch(a.pmPairCategory) === oldNorm) multiUpd[`athletes/${a.id}/pmPairCategory`] = title;
-          if (normalizeSearch(a.pmTeamCategory) === oldNorm) multiUpd[`athletes/${a.id}/pmTeamCategory`] = title;
+          let hit = false;
+          if (normalizeSearch(a.dkCategory) === oldNorm) { multiUpd[`athletes/${a.id}/dkCategory`] = title; hit = true; }
+          if (normalizeSearch(a.dkTeamCategory) === oldNorm) { multiUpd[`athletes/${a.id}/dkTeamCategory`] = title; hit = true; }
+          if (normalizeSearch(a.dkMixCategory) === oldNorm) { multiUpd[`athletes/${a.id}/dkMixCategory`] = title; hit = true; }
+          if (normalizeSearch(a.pmSingleCategory) === oldNorm) { multiUpd[`athletes/${a.id}/pmSingleCategory`] = title; hit = true; }
+          if (normalizeSearch(a.pmPairCategory) === oldNorm) { multiUpd[`athletes/${a.id}/pmPairCategory`] = title; hit = true; }
+          if (normalizeSearch(a.pmTeamCategory) === oldNorm) { multiUpd[`athletes/${a.id}/pmTeamCategory`] = title; hit = true; }
+          if (hit && a.unitKey) touchedUnits.add(a.unitKey);
         });
       }
       regRootRef.update(multiUpd).then(() => {
         markBtcEditedWhileLocked();
+        touchedUnits.forEach(uk => scheduleGoogleSheetUnitSync(uk));
         closeBtcEventModal();
         showToast(`Đã lưu nội dung "${title}" và đồng bộ sang toàn bộ tài khoản HLV!`);
       });
@@ -6937,6 +7827,13 @@
       setV('cfgBtcPin', regConfig.btcPin || '9999');
       setV('cfgRegFileUrl', regConfig.regulationsUrl);
       setV('cfgRegulations', regConfig.regulations);
+      setV('cfgGoogleSheetUrl', regConfig.googleSheetUrl || '');
+      const stEl = document.getElementById('cfgSheetSyncStatus');
+      if (stEl && !stEl.textContent.startsWith('✅ Đã gửi')) {
+        stEl.textContent = getGoogleSheetWebhookUrl()
+          ? '🟢 Đang bật sao lưu tự động sang Google Sheet'
+          : 'Chưa gắn link Google Sheet';
+      }
     }
 
     function saveBtcTournamentConfig() {
@@ -6959,7 +7856,8 @@
         schemaUrl: (document.getElementById('cfgSchemaUrl').value || '').trim() || 'schema-v7.html',
         btcPin: (document.getElementById('cfgBtcPin').value || '').trim() || '9999',
         regulationsUrl: (document.getElementById('cfgRegFileUrl').value || '').trim(),
-        regulations: (document.getElementById('cfgRegulations').value || '').trim()
+        regulations: (document.getElementById('cfgRegulations').value || '').trim(),
+        googleSheetUrl: (document.getElementById('cfgGoogleSheetUrl')?.value || '').trim()
       };
       regConfigRef.update(nextCfg)
         .then(() => {
